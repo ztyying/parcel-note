@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ express.tracking_no }} - 包裹详情{% endblock %}
+{% block extra_head %}
+<script>document.documentElement.classList.add('js');</script>
+{% endblock %}
+{% block content %}
+<div class="detail-head">
+    <div class="dh-row">
+        <div>
+            <h2>{{ express.company.name }}</h2>
+            <div class="dh-sub">
+                {{ express.type_label }} · 运单号：{{ express.tracking_no }}
+                <span class="ex-badge {% if express.status == 'pickup' %}pickup{% elif express.status == 'received' %}received{% endif %}" style="margin-left:8px;">{{ express.status_label }}</span>
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="/express/{{ express.pk }}/refresh/" class="btn primary">刷新物流</a>
+            {% if express.status == 'transit' %}<a href="/express/{{ express.pk }}/pickup/" class="btn warn">标记待取件</a>{% endif %}
+            {% if express.status == 'pickup' %}<a href="/express/{{ express.pk }}/receive/" class="btn ok">确认收货</a>{% endif %}
+            <a href="/express/{{ express.pk }}/favorite/" class="btn">{% if express.favorite %}★ 已收藏{% else %}☆ 收藏{% endif %}</a>
+        </div>
+    </div>
+</div>
+
+<div class="info-table">
+    <table>
+        <tr><td>当前位置</td><td>{{ express.current_location|default:"—" }}</td></tr>
+        <tr><td>寄件人</td><td>{{ express.sender|default:"—" }}</td></tr>
+        <tr><td>寄件人电话</td><td>{{ express.sender_phone|default:"—" }}</td></tr>
+        <tr><td>收件人</td><td>{{ express.receiver|default:"—" }}</td></tr>
+        <tr><td>收件人电话</td><td>{{ express.receiver_phone|default:"—" }}</td></tr>
+        <tr><td>最后更新</td><td>{{ express.updated_at|date:"Y-m-d H:i" }}</td></tr>
+        {% if cleanup_at %}<tr><td>自动清理</td><td>{{ cleanup_at|date:"Y-m-d H:i" }}（确认收货 10 天后自动删除）</td></tr>{% endif %}
+        {% if express.remark %}<tr><td>备注</td><td>{{ express.remark }}</td></tr>{% endif %}
+    </table>
+</div>
+
+<section class="track-box">
+    <div class="track-head">
+        <div>
+            <div class="eyebrow">Delivery Log</div>
+            <h3>物流轨迹</h3>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <span class="track-count">{{ tracks|length }} 条记录</span>
+            <button type="button" class="receipt-replay" id="receiptReplay">↻ 重新展开</button>
+        </div>
+    </div>
+
+    <div class="receipt-stage" id="receiptStage">
+        <div class="receipt-slot" aria-hidden="true"></div>
+        <div class="receipt-paper" id="receiptPaper">
+            <div class="receipt-top">
+                <div class="receipt-brand">{{ express.company.name }}</div>
+                <div class="receipt-no">{{ express.tracking_no }}</div>
+                <div class="receipt-meta">{{ express.type_label }} · {{ express.updated_at|date:"Y.m.d H:i" }}</div>
+            </div>
+
+            <div class="receipt-rule"></div>
+
+            {% if tracks %}
+            <div class="receipt-list">
+                {% for t in tracks %}
+                <div class="receipt-item {% if forloop.first %}is-latest{% endif %}">
+                    <div class="receipt-time">{{ t.time|date:"Y.m.d" }} <span>{{ t.time|date:"H:i" }}</span></div>
+                    <div class="receipt-desc">{{ t.desc }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="receipt-empty">
+                <b>暂无真实物流轨迹</b>
+                快递100 免费公开接口已限频，注册免费开发者 Key 后可查真实轨迹。<br>
+                到 <a href="/profile/">个人中心</a> 粘贴 Key 保存，再点「刷新物流」。
+            </div>
+            {% endif %}
+
+            <div class="receipt-rule"></div>
+            <div class="receipt-foot">
+                <span>PARCEL NOTE</span>
+                <span>{{ express.status_label }}</span>
+            </div>
+        </div>
+        <div class="receipt-roll" id="receiptRoll" aria-hidden="true"></div>
+    </div>
+</section>
+
+<p style="margin-top:16px;">
+    <a href="/express/" class="btn">← 返回列表</a>
+</p>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var stage = document.getElementById('receiptStage');
+    var paper = document.getElementById('receiptPaper');
+    var replay = document.getElementById('receiptReplay');
+    if (!stage || !paper) return;
+
+    function play() {
+        stage.style.setProperty('--receipt-height', paper.offsetHeight + 'px');
+        paper.classList.remove('is-unrolling');
+        stage.classList.remove('is-unrolling');
+        void paper.offsetWidth;
+        paper.classList.add('is-unrolling');
+        stage.classList.add('is-unrolling');
+    }
+
+    if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    play();
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.15 });
+        observer.observe(stage);
+    } else {
+        play();
+    }
+
+    if (replay) {
+        replay.addEventListener('click', function () {
+            stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(play, 260);
+        });
+    }
+})();
+</script>
+{% endblock %}
