@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}首页 - PARCEL NOTE{% endblock %}
+{% block extra_head %}
+<script>document.documentElement.classList.add('js');</script>
+{% endblock %}
+{% block content %}
+
+<div class="hero-card">
+    <div>
+        <div class="hero-kicker">Parcel Note</div>
+        <div class="hero-title pixel-type" id="heroTitle">
+            <span class="type-chars" id="heroTypeChars">你好，{{ request.user.username }}</span><span class="type-cursor" aria-hidden="true"></span>
+        </div>
+        <div class="hero-sub">共 {{ total }} 个包裹 · 收到 {{ receive_n }} · 发出 {{ send_n }}</div>
+    </div>
+    <div class="hero-actions">
+        <a href="/express/add/" class="btn primary">+ 添加快递</a>
+        <a href="/express/add/?batch=1" class="btn">批量粘贴</a>
+        <a href="/express/" class="btn">查看全部</a>
+    </div>
+</div>
+
+{% if not request.user.profile.kuaidi100_key %}
+<div class="note-strip">
+    <b>物流查询授权</b>
+    &nbsp;到<a href="/profile/">个人中心</a>填写快递100 Key，查询会更稳定；顺丰、中通会使用个人中心里的手机号。
+</div>
+{% endif %}
+
+<div class="stats">
+    <div class="stat-card stat-all">
+        <div><div class="label">全部快递</div><div class="val">{{ total }}</div></div>
+        <span class="stat-deco deco-all" aria-hidden="true">
+            <svg class="deco-svg ico-bow" viewBox="0 0 24 24"><path d="M12 12c-2.8-3.4-7.5-3.2-7.5.2 0 2.5 4.3 2.6 7.5-.2z"/><path d="M12 12c2.8-3.4 7.5-3.2 7.5.2 0 2.5-4.3 2.6-7.5-.2z"/><circle cx="12" cy="12" r="1.3"/><path d="M11 13.2 8.8 19M13 13.2l2.2 5.8"/></svg>
+            <svg class="deco-svg ico-spark" viewBox="0 0 24 24"><path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6z"/></svg>
+            <svg class="deco-svg ico-box" viewBox="0 0 24 24"><path d="M4.5 9.5 12 5.5l7.5 4v7L12 20.5l-7.5-4z"/><path d="M4.5 9.5 12 13.5l7.5-4M12 13.5v7"/></svg>
+            <svg class="deco-svg ico-star" viewBox="0 0 24 24"><path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.2L12 15.8 7.3 18.4l1.1-5.2L4.5 9.6 9.7 9z"/></svg>
+        </span>
+    </div>
+    <a href="/express/?status=transit" class="stat-card stat-transit" style="text-decoration:none; color:inherit;">
+        <div><div class="label">运送中</div><div class="val accent">{{ transit }}</div></div>
+        <span class="stat-deco deco-transit" aria-hidden="true">
+            <svg class="deco-svg ico-clover" viewBox="0 0 24 24"><path d="M12 12C9.2 8.4 4.8 8.8 5.6 12c.5 2 4 2.4 6.4 1.4-2.4 1-5.9 1.4-6.4 3.4-.8 3.2 3.6 3.6 6.4.2 2.8 3.4 7.2 3 6.4-.2-.5-2-4-2.4-6.4-3.4 2.4 1 5.9.6 6.4-1.4.8-3.2-3.6-3.6-6.4 0z"/><path d="M12 12c.2 2.8-.2 5.4-1.2 7.8"/></svg>
+            <svg class="deco-svg ico-clover" viewBox="0 0 24 24"><path d="M12 12C9.2 8.4 4.8 8.8 5.6 12c.5 2 4 2.4 6.4 1.4-2.4 1-5.9 1.4-6.4 3.4-.8 3.2 3.6 3.6 6.4.2 2.8 3.4 7.2 3 6.4-.2-.5-2-4-2.4-6.4-3.4 2.4 1 5.9.6 6.4-1.4.8-3.2-3.6-3.6-6.4 0z"/><path d="M12 12c.2 2.8-.2 5.4-1.2 7.8"/></svg>
+            <span class="deco-text">欧气运送中</span>
+        </span>
+    </a>
+    <a href="/express/?status=pickup" class="stat-card stat-pickup" style="text-decoration:none; color:inherit;">
+        <div><div class="label">待取件</div><div class="val warn">{{ pickup }}</div></div>
+        <span class="stat-deco deco-pickup" aria-hidden="true">
+            <svg class="deco-svg ico-drop" viewBox="0 0 24 24"><path d="M4.5 9.5 12 5.5l7.5 4v7L12 20.5l-7.5-4z"/><path d="M4.5 9.5 12 13.5l7.5-4M12 13.5v7"/><path d="M8.2 7.5 15.8 12" opacity=".5"/></svg>
+        </span>
+    </a>
+    <a href="/express/?status=received" class="stat-card stat-received" style="text-decoration:none; color:inherit;">
+        <div><div class="label">已收货</div><div class="val ok">{{ received }}</div></div>
+        <span class="stat-deco deco-received" aria-hidden="true">
+            <svg class="deco-svg ico-box-open" viewBox="0 0 24 24"><path d="M5 11l7-3.5 7 3.5v6.5L12 21l-7-3.5z"/><path d="M5 11l7 3.5 7-3.5M12 14.5V21"/><path d="M12 7.5 8 4.5M12 7.5l4-3"/></svg>
+            <svg class="deco-svg ico-burst" viewBox="0 0 24 24"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
+        </span>
+    </a>
+</div>
+
+{% if total == 0 %}
+<div class="empty-cta">
+    <div class="ec-title">还没有包裹记录</div>
+    <div class="ec-desc">
+        录入你的第一个真实运单号，系统会通过快递100查询物流，并在详情页以小票的形式展开完整轨迹。
+    </div>
+    <div class="ec-actions">
+        <a href="/express/add/" class="btn primary">+ 添加快递</a>
+        <a href="/express/add/?batch=1" class="btn">批量粘贴运单号</a>
+    </div>
+</div>
+{% endif %}
+
+{% if favorites %}
+<div class="section-h">我的收藏（{{ favorites|length }}）</div>
+{% for ex in favorites %}
+<div class="express-card {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">
+    <div class="ex-row">
+        <div class="ex-left">
+            <div class="ex-company">{{ ex.company.name }}</div>
+            <div class="ex-no">{{ ex.tracking_no }}</div>
+            <div class="ex-current">{{ ex.current_location|default:"暂无物流" }}</div>
+            <div class="ex-meta">更新于 {{ ex.updated_at|date:"Y-m-d H:i" }}</div>
+        </div>
+        <span class="ex-badge {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">{{ ex.status_label }}</span>
+    </div>
+    <div class="ex-actions">
+        <a href="/express/{{ ex.pk }}/" class="btn btn-sm">查看详情</a>
+        <a href="/express/{{ ex.pk }}/refresh/" class="btn btn-sm">刷新物流</a>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="section-h">快递公司</div>
+<div class="company-grid">
+{% for c in companies %}
+    <div class="company-item">
+        <a href="/company/{{ c.code }}/" class="company-main">
+            <div class="cc-logo">{{ c.name|slice:"1" }}</div>
+            <div style="min-width:0;">
+                <div class="cc-name">{{ c.name }}</div>
+                <div class="cc-sub">客服 {{ c.phone|default:"-" }}</div>
+            </div>
+        </a>
+        <div style="margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+            {% if c.count %}<div class="cc-count"><b>{{ c.count }}</b>个</div>{% endif %}
+            {% if c.website %}<a href="{{ c.website }}" class="cc-site" title="打开{{ c.name }}官网">官网 ↗</a>{% endif %}
+        </div>
+    </div>
+{% empty %}
+    <div class="empty" style="grid-column:1/-1;">暂无快递公司</div>
+{% endfor %}
+</div>
+
+<div class="site-footer">PARCEL NOTE · 数据来源 快递100 / 快递鸟</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var box = document.getElementById('heroTypeChars');
+    if (!box) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    var text = box.textContent;
+    var chars = Array.from(text);
+    box.textContent = '';
+    var index = 0;
+
+    function typeNext() {
+        if (index >= chars.length) return;
+        var ch = chars[index++];
+        var span = document.createElement('span');
+        span.className = 'type-char';
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        box.appendChild(span);
+        setTimeout(typeNext, 135);
+    }
+    setTimeout(typeNext, 320);
+})();
+</script>
+{% endblock %}
