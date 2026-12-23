@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}注册 - 个人快递管理系统{% endblock %}
+{% block content %}
+<div class="auth-box">
+    <h1>PARCEL NOTE</h1>
+    <div class="auth-sub">创建属于你的包裹手账</div>
+    <div class="form-card">
+        <form method="post">{% csrf_token %}
+            <div class="fg">
+                <label>用户名 *</label>
+                <input type="text" name="username" placeholder="至少 3 个字符" required>
+            </div>
+            <div class="fg">
+                <label>昵称</label>
+                <input type="text" name="nickname" placeholder="用于显示（可选）">
+            </div>
+            <div class="fg">
+                <label>手机号</label>
+                <input type="text" name="phone" placeholder="便于自动识别（可选）">
+            </div>
+            <div class="fg-row">
+                <div class="fg">
+                    <label>密码 *</label>
+                    <input type="password" name="password" placeholder="至少 6 个字符" required>
+                </div>
+                <div class="fg">
+                    <label>确认密码 *</label>
+                    <input type="password" name="password2" placeholder="再次输入" required>
+                </div>
+            </div>
+            <button type="submit" class="btn primary" style="width:100%; padding:10px;">注 册 并 登 录</button>
+        </form>
+        <div class="auth-tip">已有账号？<a href="/login/">返回登录</a></div>
+    </div>
+</div>
+{% endblock %}
