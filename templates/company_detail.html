@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} - 我的包裹{% endblock %}
+{% block content %}
+<div class="detail-head">
+    <div class="dh-row">
+        <div>
+            <h2>{{ company.name }}</h2>
+            <div class="dh-sub">
+                {% if company.website %}官网：<a href="{{ company.website }}">{{ company.website }}</a> · {% endif %}
+                客服：{{ company.phone|default:"—" }}
+            </div>
+        </div>
+        <div>
+            <a href="/express/add/?company={{ company.id }}" class="btn primary">添加该公司快递</a>
+            <a href="/" class="btn">返回首页</a>
+        </div>
+    </div>
+</div>
+
+<h3 class="section-h">我发出的包裹（{{ send_list|length }}）</h3>
+{% if send_list %}
+{% for ex in send_list %}
+<div class="express-card {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">
+    <div class="ex-row">
+        <div class="ex-left">
+            <div class="ex-no">{{ ex.tracking_no }}</div>
+            <div class="ex-current">{{ ex.current_location|default:"—" }}</div>
+            <div class="ex-meta">收件人：{{ ex.receiver|default:"—" }} {{ ex.receiver_phone|default:"" }} · {{ ex.updated_at|date:"Y-m-d H:i" }}</div>
+        </div>
+        <span class="ex-badge {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">{{ ex.status_label }}</span>
+    </div>
+    <div class="ex-actions">
+        <a href="/express/{{ ex.pk }}/" class="btn btn-sm">详情</a>
+        <a href="/express/{{ ex.pk }}/refresh/" class="btn btn-sm">刷新</a>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty" style="padding:30px;">暂无发出的包裹</div>
+{% endif %}
+
+<h3 class="section-h" style="margin-top:32px;">我收到的包裹（{{ receive_list|length }}）</h3>
+{% if receive_list %}
+{% for ex in receive_list %}
+<div class="express-card {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">
+    <div class="ex-row">
+        <div class="ex-left">
+            <div class="ex-no">{{ ex.tracking_no }}</div>
+            <div class="ex-current">{{ ex.current_location|default:"—" }}</div>
+            <div class="ex-meta">寄件人：{{ ex.sender|default:"—" }} · {{ ex.updated_at|date:"Y-m-d H:i" }}</div>
+        </div>
+        <span class="ex-badge {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">{{ ex.status_label }}</span>
+    </div>
+    <div class="ex-actions">
+        <a href="/express/{{ ex.pk }}/" class="btn btn-sm">详情</a>
+        <a href="/express/{{ ex.pk }}/refresh/" class="btn btn-sm">刷新</a>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty" style="padding:30px;">暂无收到的包裹</div>
+{% endif %}
+{% endblock %}
