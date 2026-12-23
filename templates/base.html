@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}PARCEL NOTE · 包裹手账{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if request.user.is_authenticated %}
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+                <img src="/static/images/logo-cherub.png" alt="">
+            </span>
+            <span class="logo-text">
+                <span class="logo-en">PARCEL NOTE</span>
+                <span class="logo-sub">{{ request.user.username }} 的包裹手账</span>
+            </span>
+        </a>
+        <nav class="nav">
+            <a href="/">首页</a>
+            <a href="/express/">快递管理</a>
+            <a href="/express/add/">添加快递</a>
+        </nav>
+        <form class="search" action="/express/" method="get">
+            <input type="text" name="q" placeholder="运单号 / 收件人 / 位置">
+            <button type="submit">搜索</button>
+        </form>
+        <div class="user-area">
+            <span class="user-name">{{ request.user.username }}</span>
+            <a href="/profile/" class="btn btn-sm">个人中心</a>
+            <a href="/logout/" class="btn btn-sm">退出</a>
+        </div>
+    </div>
+</header>
+{% endif %}
+
+<main class="container">
+    {% if messages %}
+        <div class="messages">
+        {% for msg in messages %}
+            <div class="msg {{ msg.tags }}">{{ msg|safe }}</div>
+        {% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>
