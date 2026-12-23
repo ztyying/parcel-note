@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}快递管理 - 个人快递管理系统{% endblock %}
+{% block content %}
+<h2 class="page-title">快递管理 <small>共 {{ expresses|length }} 条记录</small></h2>
+
+<div class="filter-bar">
+    <span style="color:var(--text-3); font-size:12px;">类型</span>
+    <a href="/express/" class="filter-btn {% if current_type == 'all' %}active{% endif %}">全部</a>
+    <a href="/express/?express_type=receive" class="filter-btn {% if current_type == 'receive' %}active{% endif %}">我收到的</a>
+    <a href="/express/?express_type=send" class="filter-btn {% if current_type == 'send' %}active{% endif %}">我发出的</a>
+    <div class="sep"></div>
+    <span style="color:var(--text-3); font-size:12px;">状态</span>
+    <a href="/express/?status=transit" class="filter-btn {% if current_status == 'transit' %}active{% endif %}">运送中</a>
+    <a href="/express/?status=pickup" class="filter-btn {% if current_status == 'pickup' %}active{% endif %}">待取件</a>
+    <a href="/express/?status=received" class="filter-btn {% if current_status == 'received' %}active{% endif %}">已收货</a>
+    {% if q %}<span style="margin-left:8px; color:var(--primary); font-size:12px;">搜索：{{ q }}</span>{% endif %}
+    <div style="flex:1"></div>
+    <a href="/express/add/" class="btn primary btn-sm">+ 添加快递</a>
+</div>
+
+{% if expresses %}
+{% for ex in expresses %}
+<div class="express-card {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">
+    <div class="ex-row">
+        <div class="ex-left">
+            <div class="ex-company">
+                <span class="cc-logo" style="width:24px; height:24px; font-size:12px; display:inline-flex; vertical-align:middle; margin-right:8px;">{{ ex.company.name|slice:"1" }}</span>
+                {{ ex.company.name }}
+                <span class="ex-badge type-{{ ex.express_type }}" style="margin-left:8px; font-size:11px;">{{ ex.type_label }}</span>
+            </div>
+            <div class="ex-no">{{ ex.tracking_no }} {% if ex.is_auto %}<span style="color:var(--primary); font-size:11px;">自动识别</span>{% endif %}</div>
+            <div class="ex-current">{{ ex.current_location|default:"暂无物流信息" }}</div>
+            <div class="ex-meta">
+                {% if ex.express_type == 'receive' %}寄件：{{ ex.sender|default:"-" }}{% else %}收件：{{ ex.receiver|default:"-" }} {{ ex.receiver_phone|default:"" }}{% endif %}
+                · {{ ex.updated_at|date:"Y-m-d H:i" }}
+            </div>
+        </div>
+        <span class="ex-badge {% if ex.status == 'pickup' %}pickup{% elif ex.status == 'received' %}received{% endif %}">{{ ex.status_label }}</span>
+    </div>
+    <div class="ex-actions">
+        <a href="/express/{{ ex.pk }}/" class="btn btn-sm">详情</a>
+        <a href="/express/{{ ex.pk }}/refresh/" class="btn btn-sm">刷新物流</a>
+        {% if ex.status == 'transit' %}<a href="/express/{{ ex.pk }}/pickup/" class="btn btn-sm warn">标记待取件</a>{% endif %}
+        {% if ex.status == 'pickup' %}<a href="/express/{{ ex.pk }}/receive/" class="btn btn-sm ok">确认收货</a>{% endif %}
+        <a href="/express/{{ ex.pk }}/favorite/" class="btn btn-sm ghost">{% if ex.favorite %}★ 已收藏{% else %}☆ 收藏{% endif %}</a>
+        <form method="post" action="/express/{{ ex.pk }}/delete/" style="display:inline;" onsubmit="return confirm('确定删除这个快递？');">{% csrf_token %}
+            <button class="btn btn-sm danger" type="submit">删除</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty">
+    <div class="e-ic">📦</div>
+    <div>没有找到快递记录</div>
+    <div style="margin-top:16px;">
+        <a href="/express/add/" class="btn primary">+ 添加快递</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
