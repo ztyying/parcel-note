@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.idea/
+.venv/
+staticfiles/
+db.sqlite3
+db.sqlite3-journal
+.env
+*.zip
+网页版/
