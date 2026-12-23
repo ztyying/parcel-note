@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}添加快递 - 个人快递管理系统{% endblock %}
+{% block content %}
+<h2 class="page-title">添加快递</h2>
+
+<div class="filter-bar" style="margin-bottom:16px;">
+    <span style="color:var(--text-3); font-size:12px;">录入方式</span>
+    <a href="#" class="filter-btn {% if not request.GET.batch %}active{% endif %}" onclick="switchMode('single');return false;" id="tab-single">单个添加</a>
+    <a href="#" class="filter-btn {% if request.GET.batch %}active{% endif %}" onclick="switchMode('batch');return false;" id="tab-batch">批量粘贴（推荐）</a>
+</div>
+
+<!-- ===== 单个添加 ===== -->
+<div class="form-card" id="form-single">
+    <form method="post">{% csrf_token %}
+        <div class="fg-row">
+            <div class="fg">
+                <label>快递公司 *</label>
+                <select name="company" required>
+                    <option value="">请选择快递公司</option>
+                    {% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="fg">
+                <label>类型</label>
+                <select name="express_type">
+                    <option value="receive">我收到的</option>
+                    <option value="send">我发出的</option>
+                </select>
+            </div>
+        </div>
+        <div class="fg">
+            <label>运单号 *</label>
+            <input type="text" name="tracking_no" placeholder="例如 SF1234567890" required>
+        </div>
+        <div class="fg-row">
+            <div class="fg"><label>收件人</label><input type="text" name="receiver"></div>
+            <div class="fg"><label>收件人电话</label><input type="text" name="receiver_phone"></div>
+            <div class="fg"><label>寄件人</label><input type="text" name="sender"></div>
+            <div class="fg"><label>寄件人电话</label><input type="text" name="sender_phone"></div>
+        </div>
+        <div class="fg"><label>备注</label><textarea name="remark" rows="2"></textarea></div>
+        <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn primary">添加并查询物流</button>
+            <a href="/express/" class="btn">取消</a>
+        </div>
+    </form>
+</div>
+
+<!-- ===== 批量粘贴 ===== -->
+<div class="form-card" id="form-batch" style="display:none;">
+    <form method="post">{% csrf_token %}
+        <input type="hidden" name="batch_mode" value="1">
+        <div class="note-strip" style="margin-bottom:16px;">
+            复制淘宝 / 京东 / 拼多多订单里的运单号，直接粘贴到下面。
+            支持 <b>逗号 / 空格 / 换行 / 分号</b> 任意分隔，一次粘贴多个也可以。
+            <br>公司选“自动识别”，系统会按前缀自动匹配快递公司。
+        </div>
+        <div class="fg">
+            <label>快递公司</label>
+            <select name="company">
+                <option value="">自动识别（推荐）</option>
+                {% for c in companies %}<option value="{{ c.id }}">强制 {{ c.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="fg">
+            <label>类型</label>
+            <select name="express_type">
+                <option value="receive">我收到的</option>
+                <option value="send">我发出的</option>
+            </select>
+        </div>
+        <div class="fg">
+            <label>运单号（批量粘贴）</label>
+            <textarea name="tracking_no" rows="8"
+placeholder="SF1003441273996
+JDVB02448051371, ZT7815062448132
+YT6130887546281 EMS001380000000
+77309785059368"></textarea>
+            <div style="font-size:12px; color:var(--text-3); margin-top:4px;">
+                支持 顺丰SF、京东JD、中通ZT、圆通YT、申通ST、韵达YD、EMS、德邦DB、百世BS、极兔JT 等前缀
+            </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn primary">批量添加（8路并发）</button>
+            <a href="/express/" class="btn">取消</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function switchMode(mode) {
+    document.getElementById("form-single").style.display = mode === "single" ? "" : "none";
+    document.getElementById("form-batch").style.display = mode === "batch" ? "" : "none";
+    document.getElementById("tab-single").classList.toggle("active", mode === "single");
+    document.getElementById("tab-batch").classList.toggle("active", mode === "batch");
+}
+document.addEventListener("DOMContentLoaded", function () {
+    if (new URLSearchParams(window.location.search).get("batch")) {
+        switchMode("batch");
+    }
+});
+</script>
+{% endblock %}
