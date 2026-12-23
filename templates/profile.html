@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}个人中心{% endblock %}
+{% block content %}
+<h2 class="page-title">个人中心</h2>
+
+<div class="form-card">
+    <form method="post">{% csrf_token %}
+        <div class="fg-row">
+            <div class="fg">
+                <label>用户名（不可改）</label>
+                <input type="text" value="{{ user.username }}" disabled>
+            </div>
+            <div class="fg">
+                <label>昵称</label>
+                <input type="text" name="nickname" value="{{ profile.nickname }}" placeholder="显示用昵称">
+            </div>
+        </div>
+        <div class="fg">
+            <label>手机号（顺丰 / 中通查询物流时必填）</label>
+            <input type="text" name="phone" value="{{ profile.phone }}" placeholder="收件人或寄件人的手机号">
+        </div>
+
+        <div class="note-strip" style="margin-bottom:14px;">
+            <b>快递100 授权四元组</b><br>
+            打开 <a href="https://api.kuaidi100.com/manager/v2/myinfo/enterprise" target="_blank">https://api.kuaidi100.com/manager/v2/myinfo/enterprise</a><br>
+            把页面上的 4 个字段完整复制到下面，缺少的字段可先留空，保存后系统会自动测试授权。
+        </div>
+
+        <div class="fg">
+            <label>① 授权 Key（subscriberId）</label>
+            <input type="text" name="kuaidi100_key" value="{{ profile.kuaidi100_key }}" placeholder="快递100 页面上的 subscriberId 或 授权码">
+        </div>
+        <div class="fg">
+            <label>② Customer</label>
+            <input type="text" name="kuaidi100_customer" value="{{ profile.kuaidi100_customer }}" placeholder="页面上的 customer 字段（通常和 subscriberId 相同）">
+        </div>
+        <div class="fg">
+            <label>③ Secret</label>
+            <input type="text" name="kuaidi100_secret" value="{{ profile.kuaidi100_secret }}" placeholder="页面上的 secret 字段，用来算签名">
+        </div>
+        <div class="fg">
+            <label>④ UserId（可选）</label>
+            <input type="text" name="kuaidi100_userid" value="{{ profile.kuaidi100_userid }}" placeholder="没有就留空">
+        </div>
+
+        <button type="submit" class="btn primary">保存信息并自动测试授权</button>
+        <a href="/" class="btn" style="margin-left:8px;">返回首页</a>
+    </form>
+</div>
+
+<h3 class="section-h" style="margin-top:28px;">我的包裹统计</h3>
+<div class="stats">
+    <div class="stat-card"><div><div class="label">总计</div><div class="val">{{ total }}</div></div></div>
+    <div class="stat-card"><div><div class="label">运送中</div><div class="val accent">{{ transit_n }}</div></div></div>
+    <div class="stat-card"><div><div class="label">待取件</div><div class="val warn">{{ pickup_n }}</div></div></div>
+    <div class="stat-card"><div><div class="label">收到 / 发出</div><div class="val">{{ receive_n }} / {{ send_n }}</div></div></div>
+</div>
+{% endblock %}
